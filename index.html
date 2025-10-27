@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VARUN GROUP</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+html, body {width: 100%;overflow-x: hidden;font-family: Arial, sans-serif;background: #eaed9d;}
+.container, .container-fluid {padding: 2px;margin: 1px;}
+.container-fluid, .row {margin-right: 0 !important;margin-left: 0 !important;padding-right: 0 !important;padding-left: 0 !important;}
+.form-group input, .form-group select, input.form-control, select.form-control {width: 100%;text-align: center;}
+::placeholder {text-align: center;color: #888;}
+.is-invalid {border-color: red !important;}
+.btn {float: right;margin-left:80%;padding: 8px 15px;}
+.navbar {background: linear-gradient(to right, #fff, #03061c);padding: 2px;}
+.navbar-brand img {height: 40px;}
+.brand-title {font-size: 24px;font-weight: bold;color: yellow;text-shadow: 2px 4px 4px rgba(0,0,255,.9);}
+.btn-sm {height: 18px;line-height: 14px;font-size: 11px;padding: 0 6px;margin: 1px;border-radius: 4px;}
+#Locr, #Modr {background: #fff;border: 1px solid #ccc;max-height: 150px;overflow-y: auto;position: absolute;width: 100%;z-index: 1000;}
+#Locr div, #Modr div {padding: 5px;cursor: pointer;}
+#Locr div:hover, #Modr div:hover {background: #e0e0e0;}
+table {width: 99%;table-layout: fixed;white-space: nowrap;overflow-x: auto;display: block;margin: 0 auto;border-collapse: collapse;}
+th, td {border: 1px solid #000;padding: 1px;text-align: center;font-size: 12px;overflow: hidden;text-overflow: ellipsis;}
+th {background: #0d3e8f;color: #fff;}
+th:nth-child(1), td:nth-child(1) { width: 6%; }
+th:nth-child(2), td:nth-child(2) { width: 7%; }
+th:nth-child(3), td:nth-child(3) { width: 12%; }
+th:nth-child(4), td:nth-child(4) { width: 6%; }
+th:nth-child(5), td:nth-child(5) { width: 10%; }
+th:nth-child(6), td:nth-child(6) { width: 10%; }
+th:nth-child(7), td:nth-child(7) { width: 8%; }
+th:nth-child(8), td:nth-child(8) { width: 10%; }
+th:nth-child(10), td:nth-child(6) { width: 15%; }
+th:nth-child(11), td:nth-child(11) { width: 6%; }
+th:nth-child(12), td:nth-child(12) { width: 6%; }
+#loaderOverlay {display: none;position: fixed;top: 0; left: 0;width: 100%; height: 100%;background: rgba(0,0,0,.8);z-index: 9999;justify-content: center;align-items: center;}
+.loader {position: relative;width: 220px;height: 220px;}
+.logo {position: absolute;top: 50%; left: 50%;width: 120px; height: 40px;transform: translate(-50%,-50%);z-index: 2;}
+.spinner-ring {position: absolute;top: 50%; left: 50%;width: 150px; height: 150px;transform: translate(-50%,-50%);animation: spin 1s linear infinite;}
+@keyframes spin {0% { transform: translate(-50%,-50%) rotate(0); }100% { transform: translate(-50%,-50%) rotate(360deg); }}
+@media(max-width:768px){th, td { font-size:12px; padding:2px; }table { width:100%; overflow-x:auto; display:block; }}
+</style>
+</head>
+<body>
+<div id="loaderOverlay">
+<div class="loader">
+<img src="https://i.ibb.co/ZWNs7NW/VARUN-LOGO.png" alt="Logo" class="logo">
+<div class="spinner-border text-light spinner-ring" role="status"><span class="visually-hidden">Loading...</span></div>
+</div></div>
+<nav class="navbar navbar-light">
+<div class="container-fluid d-flex justify-content-between align-items-center">
+<a class="navbar-brand" href="#"><img src="https://i.ibb.co/ZWNs7NW/VARUN-LOGO.png" alt="Logo"></a>
+<h1 class="brand-title m-0"><span style="color:red;">AMC BOOKLET </span>Processing Data</h1>
+</div></nav>
+<div id="inputs" class="container-fluid mt-1">
+<div class="row g-1">
+<div class="col-md-1"><input type="text" id="date" class="form-control" readonly></div>
+<div class="col-md-1"><input type="text" id="Bktlet" class="form-control" placeholder="Booklet No" oninput="validateBook(event)" required></div>
+<div class="col-md-2 position-relative"><input type="text" id="Workshop" class="form-control" placeholder="Workshop" oninput="filterLocations()" required><div id="Locr"></div></div>
+<div class="col-md-1"><input type="text" id="Wscode" class="form-control" placeholder="Ws Code" readonly></div>
+<div class="col-md-1"><input type="text" id="EmpID" class="form-control" placeholder="Emp ID" oninput="validateEmpId(event)" required></div>
+<div class="col-md-3"><input type="text" id="EmpName" class="form-control" placeholder="Emp Name" oninput="properCase(event)" required></div>
+<div class="col-md-3"><input type="text" id="Customer" class="form-control" placeholder="Customer Name" oninput="properCase(event)" required></div>
+<div class="col-md-2"><input type="text" id="Mobile" class="form-control" placeholder="Mobile" oninput="validateInput(event,10)" required></div>
+<div class="col-md-2"><input type="text" id="Registration" class="form-control" placeholder="Registration" oninput="toUpperCaseInput(event)" maxlength="10" required></div>
+<div class="col-md-2 position-relative"><input type="text" id="Model" class="form-control" placeholder="Model" oninput="filterModels()" required><div id="Modr"></div></div>
+<div class="col-md-3"><select id="Package" class="form-control" onchange="updatePackageDetails()" required>
+<option value="">Package Selected</option>
+<option>Non-Commercial- Minor</option>
+<option>Non-Commercial- Medium</option>
+<option>Non-Commercial- Major</option>
+<option>Fleet-Major</option>
+<option>Fleet-Medium</option>
+<option>Super Carry</option>
+</select></div>
+<div class="col-md-1"><input type="text" id="PkgAmt" class="form-control" placeholder="Amount" readonly></div>
+<div class="col-md-1"><input type="text" id="PkgBasic" class="form-control" placeholder="Basic Price" readonly></div>
+<div class="col-md-1"><input type="text" id="TaxGST" class="form-control" placeholder="GST @18%" readonly></div>
+<div class="col-md-1"><input type="text" id="PkgInc" class="form-control" placeholder="Incentive" readonly></div>
+<div class="col-md-2"><select id="service" class="form-control"required>
+<option value="">Visited Service</option>
+<option>Free Service</option>
+<option>Paid Service</option>
+<option>Running Repair</option>
+<option>Body Repairs</option>
+<option>Service Camp</option>
+<option>Others</option>
+</select></div>
+<div class="col-md-2"><input type="date" id="AMCStart" class="form-control" required></div>
+<div class="col-md-2"><input type="date" id="AMCExpiry" class="form-control" required></div>
+<div class="col-md-2"><input type="text" id="RcpNo" class="form-control" placeholder="Receipt No" required></div>
+<div class="col-md-12 d-flex justify-content-center mt-2">
+<button class="btn btn-success" onclick="submitForm()">Add Data</button>
+</div>
+</div>
+</div>
+<div class="col-12">
+<marquee><span class="warning-text">All details must be updated accurately. Any negligence while updating data or providing misleading information will result in the total amount being recovered from the concerned individual. *** *** **** **** *** *** అన్ని వివరాలు ఖచ్చితంగా నవీకరించబడాలి. డేటాను నవీకరించే సమయంలో ఏదైనా నిర్లక్ష్యం లేదా తప్పుదారి పట్టించే సమాచారం ఇస్తే, జరిమానా సంబంధిత వ్యక్తి నుండి వసూలు చేయబడుతుంది.</span></marquee>
+<marquee>1. The AMC can be purchased any time after completion of free services recommended by MSIL, and it is valid only at VARUN workshops of Andhra Pradesh. Coupons cannot be redeemed at any other dealer. ,
+2. All services under this AMC must be availed within one year from the commencement date. No other offers can be clubbed or added with this coupon. Un-used coupons will be Lapsed after expiry, No extension will be granted.,
+3. The AMC covers only labour charges for scheduled maintenance service as per MSIL's periodic Maintenance Schedule.,
+4. Spares, consumables, Lubricants, Oils and any additional Parts required will be charged extra at prevailing rates.Any jobs carried out beyond the scheduled maintenance scope (such as accidental repairs / body repairs, or additional mechanical/electrical jobs) will be chargeable separately.,
+5. This AMC is issued against a specific vehicle(VIN / Chassis No), is strictly non-transferable, non-exchangeable, non-refundable and the amount paid cannot be adjusted against any product/service.,
+6. Varun Motors Pvt. Ltd. is not responsible for any delays or inability to provide services under this AMC due to force majeure events, including natural disasters, strikes, or government restrictions.,
+7. This AMC booklet is applicable only for petrol variants of MARUTI SUZUKI vehicles.,
+8. The AMC does not alter, extend, or replace the vehicle manufacturer's warranty in any manner.,
+9. This AMC is an independent scheme issued solely by Varun Motors Pvt. Ltd. and is not linked to Maruti Suzuki India Limited (MSIL).,
+10. All services, obligations, and liabilities under this AMC rest exclusively with Varun Motors Pvt. Ltd.,
+11. The customer must present the AMC booklet/coupon at the time of service; otherwise, the benefit will not be extended. Loss, theft, or damage of the AMC booklet will not entitle the customer to a duplicate or refund.,
+12. Prices of spare parts, consumables, and government levies/taxes are subject to change as per prevailing rates and shall be payable by the customer.,
+13. Services will be provided only during regular business hours of the workshop with prior appointment only.,
+14. Varun Motors Pvt. Ltd. reserves the right to refuse service in cases of misuse, tampering of the booklet, or any dispute regarding vehicle ownership.,
+15. Any disputes arising out of or in connection with this AMC shall be subject to the exclusive jurisdiction of courts at Visakhapatnam, Andhra Pradesh.,
+16. Purchase and use of the AMC imply consent for Varun Motors Pvt. Ltd. to use customer data for service and communication as per applicable data protection laws.</marquee>
+
+</div>
+<div id="data" class="container-fluid mt-1"></div>
+<script>
+const $ = id => document.getElementById(id);
+const deviceKey = (() => { let id = localStorage.getItem("DeviceKey"); if (!id) { id = "DEV-" + crypto.randomUUID(); localStorage.setItem("DeviceKey", id); } return id; })();
+const locs=[ ["ADAVIVARAM-2S(NEXA)", "46NA-03"],["AGANAMPUDI-SRV", "4603-10"],["ANNAVARAM-3S(RO)", "SJH1-01"],["ARAKU VALLEY-3S(RO)", "SJG1-01"],["VISHAKHAPATNAM-SRV", "4603-0K"],["BOBBILLI-R(3S)", "CAM1-01"],["BRTS ROAD-2S", "BAP1-02"],["CHODAVARAM-3S(RO)", "SHT1-01"],["GAJUWAKA", "4603-0E"],["VISHAKHAPATNAM-2S(NEXA)", "46NA-02"],["KAKINADA-2S", "W7NA-01"],["KOTAPADU-3S(RO)", "SYU1-01"],["KURUPAM-3S(RO)", "SZF1-01"],["MALKIPURAM-3S(RO)", "SEH1-01"],["MARRIPALEM-2S(NEXA)", "46NA-01"],["KAPPARADA-SRV", "4607-01"],["CHINNA WALTAIR-SRV", "4603-1B"],["NAKKAPALLI-3S(RO)", "SFR1-01"],["NH-5 ROAD", "4603-0F"], ["PALAKONDA-3S(RO)", "CKO1-01"],["PATHAPATNAM-3S(RO)", "SSJ1-01"],["PENDURTHI-SRV", "BAP1-01"],["PENDURTHI-2S(STUDIO)", "BAPN-01"],["PUSPATIREGA-SRV", "4603-11"],["RAJAM-SRV", "BLJ1-01"],["MADHURAWADA VILLAGE-SRV", "4603-0L"],["SALUR-3S(RO)", "SYV1-01"],["SIRIPURAM", "4603-08"],["SOMPETA-3S(RO)", "GLX1-01"],["PEDDA PADDU ROAD - SRV", "4603-09"],["PEADDAPADU PANCHAYAT-2S(NEXA)", "W6NA-01"],["TEKKALI-3S(RO)", "STF1-01"],["THAGARAPUVALASA-R(3S)", "CQV1-01"],["VIZIANAGARAM-SRV", "4603-0C"],["YENDADA-2S", "4603-13"],["PALACHARLA VILLAGE-2S", "C502-01"],["MALKIPURAM-3S(RO)", "SEH1-01"],["ANNAVARAM-3S(RO)", "SJH1-01"],["YELESWARAM-3S(RO)", "SQP1-01"],["KORUKONDA-3S(RO)", "SWR1-01"],["RAMPACHODAVARAM-3S(RO)", "SOK1-01"],["PEDDAPURAM-3S(RO)", "SYN1-01"],["DRAKSHARAMAM-3S(RO)", "TCB1-01"]];
+const cars = ["ALTO","ALTO 800","ALTO K10","ALTO K10 (NEW)","A-STAR","BALENO","CELERIO","CIAZ","DZIRE","EECO","EPIC NEW SWIFT","ERTIGA","ESTEEM","FRONX","GRAND VITARA","IGNIS","INVICTO","JIMNY","M 800","NEW ALTO K10","NEW BALENO","NEW BREZZA","NEW CELERIO","NEW ERTIGA","NEW SWIFT","OMNI","RITZ","SCROSS","SMG DZIRE","S-PRESSO","SUPER CARRY","SWIFT","SWIFT DZIRE","SX4","VITARA BREZZA","WAGON R","WAGONR","XL6","ZEN","ZEN ESTILO"];
+const packageData = [["Non-Commercial- Minor",3345.76,602.24,3948.00,200],["Non-Commercial- Medium", 4200,756,4956,250],["Non-Commercial- Major", 4970,894.60,5865,300],["Fleet-Major",4960,892.8,5853,300],["Fleet-Medium",4295,773.1,5069,250],["Super Carry",2216,398.88,2615,150]];
+function validateEmpId(e){ e.target.value="MA"+e.target.value.toUpperCase().replace(/\D/g,"").slice(0,6);}
+function validateBook(e){ e.target.value="VMPL-"+e.target.value.toUpperCase().replace(/\D/g,"").slice(0,4);}
+function properCase(e){ e.target.value=e.target.value.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());}
+function validateInput(e,len){ e.target.value=e.target.value.replace(/[^0-9]/g,'').slice(0,len);}
+function toUpperCaseInput(e){ e.target.value=e.target.value.toUpperCase();}
+function filterModels(){
+const query=$("Model").value.toLowerCase();
+const dropdown=$("Modr");
+dropdown.innerHTML="";
+if(!query)return;
+const matches=cars.filter(c=>c.toLowerCase().includes(query));
+(matches.length?matches:["No match"]).forEach(c=>{const div=document.createElement("div");div.textContent=c;
+if(c!=="No match") div.onclick=()=>{$("Model").value=c; dropdown.innerHTML="";};dropdown.appendChild(div);});}
+function filterLocations(){
+const q=$("Workshop").value.toLowerCase();
+const r=$("Locr");
+r.innerHTML="";
+const matches=locs.filter(l=>l[0].toLowerCase().includes(q));
+(matches.length?matches:[["No match",""]]).forEach(l=>{
+const div=document.createElement("div");
+div.textContent=l[0];
+if(l[0]!=="No match") div.onclick=()=>{$("Workshop").value=l[0]; $("Wscode").value=l[1]; r.innerHTML="";};
+r.appendChild(div);
+});
+}
+function updatePackageDetails(){
+const sel=$("Package").value;
+const row=packageData.find(r=>r[0]===sel);
+if(row){ $("PkgBasic").value=row[1].toFixed(2); $("TaxGST").value=row[2].toFixed(2); $("PkgAmt").value=row[3].toFixed(2); $("PkgInc").value=row[4].toFixed(2);}
+else ["PkgBasic","TaxGST","PkgAmt","PkgInc"].forEach(i=>$(i).value="");
+}
+$("AMCStart").onchange=()=>{
+let s=new Date($("AMCStart").value);
+if(!isNaN(s)){
+$("AMCStart").type="text";
+$("AMCStart").value=`${String(s.getDate()).padStart(2,"0")}/${String(s.getMonth()+1).padStart(2,"0")}/${s.getFullYear()}`;
+s.setDate(s.getDate()+365);
+$("AMCExpiry").type="text";
+$("AMCExpiry").value=`${String(s.getDate()).padStart(2,"0")}/${String(s.getMonth()+1).padStart(2,"0")}/${s.getFullYear()}`;
+}
+};
+$("AMCStart").type="date";
+const API_URL="https://script.google.com/macros/s/AKfycbw8FmhS7IPR3uJwetkN_uCtEA-9Y0NaX5sF-2e1iWKdQgVbeHHTLLEiNtVT25mFsWYCow/exec";
+function showLoader(){ $("loaderOverlay").style.display="flex"; document.querySelectorAll("button,input,select").forEach(el=>el.disabled=true);}
+function hideLoader(){ $("loaderOverlay").style.display="none"; document.querySelectorAll("button,input,select").forEach(el=>el.disabled=false);}
+function getISTDate(){const now=new Date(); now.setMinutes(now.getMinutes()+330); return formatDate(now);}
+function formatDate(date){const d=new Date(date); if(isNaN(d))return ""; return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;}
+function displayData(data = null){
+if(!data){const c=sessionStorage.getItem("AMCData"); if(!c) return; $("data").innerHTML="<p>Loading records...</p>"; data=JSON.parse(c);}
+if(!data.length){$("data").innerHTML="<p>No records found.</p>"; return;}
+const latestData=[...data].reverse().slice(0,10);
+let html=`<table>
+<tr>
+<th>Date</th><th>Booklet No</th><th>Workshop</th><th>Emp ID</th>
+<th>Emp Name</th><th>Customer</th><th>Mobile</th><th>Registration No</th>
+<th>Model</th><th>Package</th><th>Pkg Amount</th><th>Incentive</th><th>Print</th>
+</tr>`;
+latestData.forEach(r=>{
+html+=`<tr>
+<td>${formatDate(r.Date)}</td>
+<td>${r["Booklet No"] || ""}</td>
+<td>${r.Workshop || ""}</td>
+<td>${r["Emp ID"] || ""}</td>
+<td>${r["Emp Name"] || ""}</td>
+<td>${r.Customer || ""}</td>
+<td>${r.Mobile || ""}</td>
+<td>${r.Registration || ""}</td>
+<td>${r.Model || ""}</td>
+<td>${r.Package || ""}</td>
+<td>${r.PkgAmt || ""}</td>
+<td>${r.PkgInc || ""}</td>
+<td><button class="btn btn-primary btn-sm" onclick='exportRowPDF(${JSON.stringify(r)})'>Print</button></td>
+</tr>`;
+});
+html+="</table>";
+$("data").innerHTML=html;
+}
+async function fetchData(){
+try{
+showLoader();
+const r=await fetch(`${API_URL}?action=getJSON`);
+const j=await r.json();
+if(j.status==="success"){sessionStorage.setItem("AMCData",JSON.stringify(j.data)); displayData(j.data);}
+}catch{alert("Error fetching data.");}
+finally{hideLoader();}
+}
+function isFormValid(){
+let v=true;
+document.querySelectorAll("#inputs input[required],#inputs select[required]").forEach(f=>{if(!f.value.trim()){f.classList.add("is-invalid");v=false;} else f.classList.remove("is-invalid");});
+if(!v)alert("Please fill in all required fields.");return v;}
+function isDuplicateBooklet(bookletNo){
+const formattedNo = bookletNo.trim().toUpperCase();
+if (!formattedNo) {alert("❌ Please enter a valid Booklet Number.");return true;}
+if (formattedNo.length < 9) {alert("❌ Invalid Booklet Number: must be at least 9 characters long.");return true;}
+if (formattedNo === "VMPL-0000") {alert("❌ Invalid Booklet Number: VMPL-0000 is not allowed.");return true;}
+const storedData = JSON.parse(sessionStorage.getItem("AMCData") || "[]");
+if (!storedData.length) return false;
+const isDuplicate = storedData.some(r => (r["Booklet No"] || "").trim().toUpperCase() === formattedNo);
+if (isDuplicate) {alert(`⚠️ Booklet No "${formattedNo}" already exists.`); return true;}
+return false;
+}
+async function submitForm(){
+if(!isFormValid()) return;
+const bookletNo=$("Bktlet").value.trim();
+if(isDuplicateBooklet(bookletNo)){$("Bktlet").classList.add("is-invalid"); return;}
+try{
+showLoader();
+const params=new URLSearchParams({action:"add"});
+document.querySelectorAll("#inputs input,#inputs select").forEach(el=>params.append(el.id,el.value));
+params.append("DeviceKey",deviceKey);
+const res=await fetch(`${API_URL}?${params}`);
+const j=await res.json();
+if(j.status==="success"){alert(j.data); resetForm(); fetchData();}
+else alert("❌ Failed to submit data");
+}catch(err){console.log(err);alert("❌ Error submitting data");}
+finally{hideLoader();}
+}
+function resetForm(){document.querySelectorAll("#inputs input,#inputs select").forEach(el=>{if(el.type!=="button") el.value="";});$("AMCStart").type="date"; $("AMCExpiry").type="date";}
+function formatDDMMYYYY(dateStr) {
+if (!dateStr) return "";
+let d = new Date(dateStr);
+if (isNaN(d)) return ""; // invalid date
+const day = String(d.getDate()).padStart(2, '0');
+const month = String(d.getMonth() + 1).padStart(2, '0'); // month is 0-based
+const year = d.getFullYear();
+return `${day}-${month}-${year}`;
+}
+async function exportRowPDF(row) {
+const { jsPDF } = window.jspdf;
+const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+const pageWidth = doc.internal.pageSize.getWidth();
+const marginLeft = 20, marginRight = 20;
+let y = 30;
+const logo = new Image();
+logo.src = "https://i.ibb.co/ZWNs7NW/VARUN-LOGO.png";
+logo.onload = function () {
+doc.addImage(logo, "PNG", 15, 10, 40, 15);
+doc.setFont("helvetica", "bold");
+doc.setFontSize(16);
+doc.text("VARUN MOTORS PVT. LTD.", pageWidth - 15, 16, { align: "right" });
+doc.setFontSize(8);
+doc.text("ANNUAL MAINTENANCE COST (AMC - LABOUR ONLY)", pageWidth - 15, 22, { align: "right" });
+doc.line(10, 25, pageWidth - 10, 25);
+doc.setFont("helvetica", "normal");
+doc.setFontSize(11);
+const spacing = 5;
+const xLeft = marginLeft, xRight = 110;
+const fields = [
+["Booklet No", row["Booklet No"] || ""],
+["Workshop", row.Workshop || ""],
+["Emp ID", row["Emp ID"] || ""],
+["Employee Name", row["Emp Name"] || ""],
+["Customer", row.Customer || ""],
+["Mobile", row.Mobile || ""],
+["Registration", row.Registration || ""],
+["Model", row.Model || ""],
+["Package", row.Package || ""],
+["Pkg Amount",row.PkgAmt && !isNaN(row.PkgAmt)? Number(row.PkgAmt).toFixed(2): "0.00"],
+["AMC Start Date", formatDDMMYYYY(row["AMC Start Date"])],
+["AMC Expiry Date", formatDDMMYYYY(row["AMC Expiry Date"])]
+];
+for (let i = 0; i < fields.length; i += 2) {
+const [k1, v1] = fields[i];
+const [k2, v2] = i + 1 < fields.length ? fields[i + 1] : ["", ""];
+if (k1) doc.text(`${k1}: ${v1}`, xLeft, y);
+if (k2) doc.text(`${k2}: ${v2}`, xRight, y);
+y += spacing;
+}
+y += 8;
+doc.setFont("helvetica", "bold");
+doc.setFontSize(13);
+doc.setFillColor(200, 200, 255);
+doc.rect(marginLeft, y - 6, pageWidth - marginLeft - marginRight, 8, 'F');
+doc.text("AMC Terms & Conditions", pageWidth / 2, y, { align: "center" });
+y += 10;
+doc.setFont("helvetica", "normal");
+doc.setFontSize(9);
+const terms = `1. The AMC can be purchased any time after completion of free services recommended by MSIL, and it is valid only at VARUN workshops of Andhra Pradesh. Coupons cannot be redeemed at any other dealer. ,
+2. All services under this AMC must be availed within one year from the commencement date. No other offers can be clubbed or added with this coupon. Un-used coupons will be Lapsed after expiry, No extension will be granted.,
+3. The AMC covers only labour charges for scheduled maintenance service as per MSIL's periodic Maintenance Schedule.,
+4. Spares, consumables, Lubricants, Oils and any additional Parts required will be charged extra at prevailing rates.Any jobs carried out beyond the scheduled maintenance scope (such as accidental repairs / body repairs, or additional mechanical/electrical jobs) will be chargeable separately.,
+5. This AMC is issued against a specific vehicle(VIN / Chassis No), is strictly non-transferable, non-exchangeable, non-refundable and the amount paid cannot be adjusted against any product/service.,
+6. Varun Motors Pvt. Ltd. is not responsible for any delays or inability to provide services under this AMC due to force majeure events, including natural disasters, strikes, or government restrictions.,
+7. This AMC booklet is applicable only for petrol variants of MARUTI SUZUKI vehicles.,
+8. The AMC does not alter, extend, or replace the vehicle manufacturer's warranty in any manner.,
+9. This AMC is an independent scheme issued solely by Varun Motors Pvt. Ltd. and is not linked to Maruti Suzuki India Limited (MSIL).,
+10. All services, obligations, and liabilities under this AMC rest exclusively with Varun Motors Pvt. Ltd.,
+11. The customer must present the AMC booklet/coupon at the time of service; otherwise, the benefit will not be extended. Loss, theft, or damage of the AMC booklet will not entitle the customer to a duplicate or refund.,
+12. Prices of spare parts, consumables, and government levies/taxes are subject to change as per prevailing rates and shall be payable by the customer.,
+13. Services will be provided only during regular business hours of the workshop with prior appointment only.,
+14. Varun Motors Pvt. Ltd. reserves the right to refuse service in cases of misuse, tampering of the booklet, or any dispute regarding vehicle ownership.,
+15. Any disputes arising out of or in connection with this AMC shall be subject to the exclusive jurisdiction of courts at Visakhapatnam, Andhra Pradesh.,
+16. Purchase and use of the AMC imply consent for Varun Motors Pvt. Ltd. to use customer data for service and communication as per applicable data protection laws.`;
+doc.splitTextToSize(terms, pageWidth - marginLeft - marginRight).forEach(line => {
+if (y > 260) { doc.addPage(); y = 20; }
+doc.text(line, marginLeft, y);
+y += 5;
+});
+y += 8;
+doc.text("I have read the above content and accept it.", pageWidth - marginRight, y, { align: "right" });
+y += 20;
+doc.text("Customer Signature with Date", pageWidth - marginRight, y, { align: "right" });
+y += 12;
+
+doc.save(`${row["Booklet No"] || "DETAILS"}.pdf`);
+};
+}
+window.onload=()=>{ $("date").value=getISTDate(); fetchData();}
+</script>
+</body>
+</html>
